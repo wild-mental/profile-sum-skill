@@ -3,6 +3,8 @@
 # profile-sum
 > Skill for Cursor, Claude, Codex agents
 
+**Language / 언어:** [한국어](README.md) · [English](README.en.md)
+
 **장문의 원본 이력을 특정 방향성에 맞춰 일정한 "Leadership Card" 포맷의 요약 이력 페이지로 추출해 주는 Skill입니다. Cursor, Claude Code, Codex 모두 지원합니다.**
 
 여러 콘텐츠가 섞인 긴 이력서를 들고 매번 "이번엔 이 직무/관점으로 한 페이지만 정리"하려면, 포맷을 다시 잡고 강조점을 고르고 수치를 다듬는 일이 번거롭습니다. 이 스킬은 **원본 이력 + 요약 방향성**만 주면, 정해진 카드 포맷에 맞춰 **방향성에 정렬되고(Alignment)**, **수치로 증명되며(Evidence)**, **원본에 충실한(Fidelity)** 요약 이력 페이지를 산출합니다.
