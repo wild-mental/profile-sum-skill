@@ -28,9 +28,28 @@ It rejects vague adjectives like `performed various projects` and reduces them t
 
 ### 3. Never invent facts not in the original (No Fabrication)
 
-It does not fabricate affiliations, titles, numbers, or philosophy quotes. When the basis is unclear, it asks the user or omits. This skill only **restructures, rearranges, and emphasizes** the resume.
+It does not fabricate affiliations, titles, numbers, philosophy quotes, or image paths. When the basis is unclear, it asks the user or omits. This skill only **restructures, rearranges, and emphasizes** the resume.
 
-### 4. Output is always the same card format + one copy-ready block
+### 4. It never guesses the photo or the direction — it **asks with multiple choice**
+
+No more producing a card on a hunch and then reworking it. At invocation it picks only the questions it actually needs and asks them **in one batch** as numbered options.
+
+```
+Q1. 프로필 사진을 카드에 넣을까요?          ← asked when no photo info is given (no answer → placeholder)
+  1) 넣습니다 — 경로/URL을 알려주세요       (include it — give a path/URL)
+  2) 자리만 비워 둡니다 (기본값)            (leave a placeholder — default)
+  3) 넣지 않습니다                          (omit the photo area)
+
+Q2. 어떤 방향으로 정렬할까요?               ← only when the direction is insufficient (no answer → no card)
+  1) [candidate A derived from the resume] — evidence: …
+  2) [candidate B derived from the resume] — evidence: …
+  3) [candidate C derived from the resume] — evidence: …
+  4) 직접 입력                              (enter your own)
+```
+
+Q2's options are not a fixed list — they are **extracted from your source resume with evidence, every time**. Questions already answered in your prompt are skipped, so if you supply both the direction and the photo, the card comes back with no questions at all.
+
+### 5. Output is always the same card format + one copy-ready block
 
 Every output separates four areas — 의도 재진술 (restated intent) / 요약 이력 카드 (summary profile card) / Self-Check / 생략·보완 노트 (omission & supplement note) — with three `---` horizontal rules, and the card body sits inside a single markdown code block so you can copy it as is.
 
@@ -39,6 +58,8 @@ Every output separates four areas — 의도 재진술 (restated intent) / 요�
 ## Standard Card Template
 
 ```
+[profile photo slot — one of the 3 Photo Mode forms below]
+
 # [이름] · [직함]
 **[Role Line — 직무를 압축한 짧은 명칭]**
 
@@ -63,11 +84,22 @@ Every output separates four areas — 의도 재진술 (restated intent) / 요�
 
 | Section | Rule |
 |------|------|
+| Profile photo slot | Card's first line. One of 3 Photo Modes (table below) — never invent a path |
 | Header / Role Line / Positioning | Name & title + a compressed role label + a one-line headline that reveals the direction |
 | 주요 경력 (Key Experience) | Reverse order (newest→oldest), `현)`/`전)` (current/former) markers, 2-line format, 4–7 by default |
 | 전문 분야 및 핵심 역량 (Areas of Expertise & Core Competencies) | 3–6 by default, hard skills first (adjust labels to fit the domain) |
 | 주요 성과 (Key Achievements) | 2–4 representative number-based achievements |
 | Philosophy quote | Optional. Only user-provided/confirmed sentences, no fabrication |
+
+**Photo Mode — the 3 forms that can occupy the card's first line**
+
+| Mode | Inserted form |
+|------|-----------|
+| `provided` | `<img src="[your path/URL]" width="120" alt="[이름] 프로필 사진" />` |
+| `placeholder` (default) | `> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.` |
+| `none` | Nothing inserted — the Header is the first line |
+
+A missing photo never blocks output. The default is **not omission but keeping the area with a placeholder**; the area disappears entirely only when you pick `none`. If you say to include a photo but give no path, it downgrades to `placeholder` rather than inventing one.
 
 ---
 
@@ -76,7 +108,7 @@ Every output separates four areas — 의도 재진술 (restated intent) / 요�
 ```
 Alignment   — Role Line·경력·역량이 지정한 방향성에 정렬되는가?
 Evidence    — 모든 성과가 수치·고유명사·기간으로 뒷받침되는가?
-Fidelity    — 원본 근거 없는 사실(소속·직함·수치·인용구) 추가가 없는가?
+Fidelity    — 원본 근거 없는 사실(소속·직함·수치·인용구·이미지 경로) 추가가 없는가?
 ```
 
 Only cards that pass all three pillars are delivered to the user.
@@ -88,7 +120,9 @@ Only cards that pass all three pillars are delivered to the user.
 ### Prerequisites
 
 - Cursor, Claude Code, or Codex
-- The **raw resume content** to summarize and the **summary direction** (which role/perspective/industry to organize it for)
+- The **raw resume content** to summarize (required)
+- The **summary direction** (which role/perspective/industry to organize it for) — if missing or vague, the skill offers source-derived candidates as multiple choice
+- A **profile photo path/URL** (optional) — without one it keeps the area as a placeholder
 
 ### Installing the skill
 
@@ -178,16 +212,29 @@ Paste your raw resume and ask "summarize this resume into one page for 〈direct
 
 **Input (summary):** 박병준 (Byeongjun Park)'s long career as CEO (CEO / instructor / guest lectures / enterprise consulting / Kakao Kidsnote backend / Korea Productivity Center consultant…) + direction `"글로벌 사업개발(Biz-Dev) 전략가"` (Global Business Development (Biz-Dev) Strategist)
 
+The direction is already sufficient, so Q2 is skipped and only the photo question is asked.
+
+```
+Q1. 프로필 사진을 카드에 넣을까요?
+  1) 넣습니다 — 이미지 경로 또는 URL을 함께 알려주세요
+  2) 자리만 비워 둡니다 — placeholder 줄을 넣어 두고 나중에 교체 (기본값)
+  3) 넣지 않습니다
+
+→ user answers: 1) ./author/wildmental-bjpark.png
+```
+
 **Output (summary):**
 
 ````
-**[의도 재진술]** "글로벌 Biz-Dev 전략가" 방향으로 정렬 — 사업개발·글로벌 확장·매출 성과를 전면 배치하고, 세부 강의 회차는 압축했습니다.
+**[의도 재진술]** "글로벌 Biz-Dev 전략가" 방향으로 정렬 — 사업개발·글로벌 확장·매출 성과를 전면 배치하고, 세부 강의 회차는 압축했습니다. 사진은 제공된 경로로 삽입했습니다.
 
 ---
 
 **[요약 이력 카드 — 아래 코드블록 전체를 그대로 복사하세요]**
 
 ```markdown
+<img src="./author/wildmental-bjpark.png" width="120" alt="박병준 프로필 사진" />
+
 # 박병준 · 대표 컨설턴트
 **Principal Consultant — Global Biz-Dev Strategist**
 
@@ -222,8 +269,9 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 - [x] Alignment — Role Line·경력·역량이 Biz-Dev 방향에 정렬됨
 - [x] Evidence — 매출 2배·300만 트래픽·2년 무장애 등 수치로 증명
-- [x] Fidelity — 원본 경력 외 추가 없음
+- [x] Fidelity — 원본 경력 외 추가 없음, 사진 경로는 제공값 그대로
 - [x] Format — Standard Card Template 준수
+- [x] Photo — Photo Mode `provided`로 확인 후 반영
 
 ---
 
@@ -244,12 +292,13 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 | Section | Contents |
 |------|------|
-| Core principles | Format compliance · direction alignment · numeric evidence · no fabrication · tone matching · conciseness · line separators |
-| Three Pillars | Alignment / Evidence / Fidelity definitions & checklist table |
-| Standard Card Template | Card structure + per-section rules + omission rules |
+| Core principles | Format compliance · direction alignment · numeric evidence · no fabrication · ask instead of guess · tone matching · conciseness · line separators |
+| Three Pillars | Alignment / Evidence / Fidelity definitions & checklist table (Fidelity now covers image paths) |
+| Standard Card Template | Profile photo slot + card structure + per-section rules + omission rules |
+| Intake Gate | Q1 photo (3 options, non-blocking) · Q2 direction (source-derived candidates, blocking) + 3 sufficiency criteria |
 | Workflow | 5 stages: Intake → Extraction·Alignment → Quantify·Reframe → Compose → Output |
-| Refusal & supplement | Handling missing direction, insufficient material, fabrication requests, and multiple directions |
-| Output format | Restated intent + card code block + Self-Check + omission & supplement note (separated by three `---`) |
+| Refusal & supplement | Handling missing direction, insufficient material, fabrication requests, multiple directions, and missing photo/path |
+| Output format | Restated intent + card code block + 5-item Self-Check + omission & supplement note (separated by three `---`) |
 
 ---
 
@@ -316,16 +365,45 @@ post_install.claude=live reload; restart if new top-level .claude/skills/ after 
 post_install.codex=restart if skill not detected
 
 contract:
-  input_required=[raw_resume_content, target_direction]
-  refuse_until_present=[raw_resume_content, target_direction]
-  output_must_contain=[restated_intent, single markdown card codeblock following Standard Card Template, 4-item Self-Check, omission/gap note]
+  input_required=[raw_resume_content]
+  never_guess_ask_instead=[photo_mode, target_direction]
+  refuse_until_present=[raw_resume_content, target_direction]  # photo_mode never blocks output
+  output_must_contain=[restated_intent, single markdown card codeblock following Standard Card Template, 5-item Self-Check, omission/gap note]
   output_must_separate_areas_with=3 horizontal rules (---) between [intent | card | Self-Check | omission note]
-  card_sections=[# 이름 · 직함, **Role Line**, Positioning line, ## 주요 경력, ## 전문 분야 및 핵심 역량, ## 주요 성과, optional > 철학 인용구]
+  card_sections=[photo slot, # 이름 · 직함, **Role Line**, Positioning line, ## 주요 경력, ## 전문 분야 및 핵심 역량, ## 주요 성과, optional > 철학 인용구]
+  self_check_items=[Alignment, Evidence, Fidelity, Format, Photo]
   pillars=[Alignment (slant to target_direction), Evidence (numbers/proper-nouns/timeframes), Fidelity (no fabrication)]
-  must_not_fabricate=[소속, 직함, 수치, 기간, 철학 인용구]
+  must_not_fabricate=[소속, 직함, 수치, 기간, 철학 인용구, 이미지 경로]
   must_reject_adjectives_without_evidence=[우수한, 다양한, 많은, 풍부한, 최고의]
   one_card_per_direction=true  # split multiple directions into separate cards
   card_block_fence=```markdown ... ```  # single fenced code block, copy-friendly
+
+ask_gate:
+  style=numbered multiple-choice; last option always "직접 입력"; use native choice UI when the tool has one
+  batching=ask all needed questions in ONE turn; skip any question already answered in the prompt
+  max_rounds=2  # initial ask + at most 1 re-ask; then photo_mode→placeholder default, target_direction→no card
+  no_card_on_question_turn=true
+
+ask_gate.q1_photo:
+  blocking=false
+  question=프로필 사진을 카드에 넣을까요?
+  options=[1) 넣습니다 (경로/URL 필요), 2) 자리만 비워 둡니다 — placeholder (기본값), 3) 넣지 않습니다]
+  result=photo_mode in {provided, placeholder, none}
+
+ask_gate.q2_direction:
+  blocking=true
+  sufficiency_criteria=[구체성 (직무·산업·용도 중 최소 1개 구체 명사구), 단일성 (방향 1개), 정렬가능성 (원본 근거 ≥2개)]
+  trigger=any criterion fails
+  options=3 candidates derived from the source resume WITH evidence + 4) 직접 입력
+  candidates_must_be_source_derived=true  # never a fixed list, never fabricated
+
+photo_slot:
+  position=card first line, above `# 이름 · 직함`
+  provided=<img src="[user-supplied path/URL verbatim]" width="120" alt="[이름] 프로필 사진" />
+  placeholder="> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요."
+  none=omit entirely
+  missing_path_behavior=downgrade to placeholder + note it; never invent a path
+  absent_photo_never_blocks_output=true
 ```
 
 ---

@@ -28,9 +28,28 @@
 
 ### 3. 원본에 없는 사실은 만들지 않는다 (No Fabrication)
 
-소속·직함·수치·철학 인용구를 창작하지 않습니다. 근거가 불명확하면 사용자에게 묻거나 생략합니다. 이 스킬은 이력을 **재구성·재배치·강조**할 뿐입니다.
+소속·직함·수치·철학 인용구·이미지 경로를 창작하지 않습니다. 근거가 불명확하면 사용자에게 묻거나 생략합니다. 이 스킬은 이력을 **재구성·재배치·강조**할 뿐입니다.
 
-### 4. 출력은 항상 같은 카드 포맷 + 복사 가능한 한 덩어리
+### 4. 사진·방향성은 추측하지 않고 **객관식으로 묻는다**
+
+애매한 채로 카드를 뽑아 놓고 다시 고치는 왕복을 없앴습니다. 호출 시 확인이 필요한 항목만 골라 **한 번에 번호 보기**로 묻습니다.
+
+```
+Q1. 프로필 사진을 카드에 넣을까요?          ← 사진 정보가 없을 때 확인 (답 없으면 placeholder로 진행)
+  1) 넣습니다 — 경로/URL을 알려주세요
+  2) 자리만 비워 둡니다 (기본값)
+  3) 넣지 않습니다
+
+Q2. 어떤 방향으로 정렬할까요?               ← 방향성이 불충분할 때만 (답 없으면 카드 미출력)
+  1) [원본에서 뽑은 후보 A] — 근거: …
+  2) [원본에서 뽑은 후보 B] — 근거: …
+  3) [원본에서 뽑은 후보 C] — 근거: …
+  4) 직접 입력
+```
+
+Q2의 보기는 고정 목록이 아니라 **매번 원본 이력에서 근거와 함께 추출**합니다. 이미 답이 프롬프트에 있는 문항은 건너뛰므로, 방향성과 사진을 함께 주면 질문 없이 바로 카드가 나옵니다.
+
+### 5. 출력은 항상 같은 카드 포맷 + 복사 가능한 한 덩어리
 
 매 출력은 `---` 가로줄 3개로 4개 영역(의도 재진술 / 요약 이력 카드 / Self-Check / 생략·보완 노트)을 분리하며, 카드 본문은 단일 마크다운 코드블록 안에 들어가 그대로 복사할 수 있습니다.
 
@@ -39,6 +58,8 @@
 ## Standard Card Template
 
 ```
+[프로필 사진 슬롯 — 아래 Photo Mode 3형태 중 하나]
+
 # [이름] · [직함]
 **[Role Line — 직무를 압축한 짧은 명칭]**
 
@@ -63,11 +84,22 @@
 
 | 섹션 | 규칙 |
 |------|------|
+| 프로필 사진 슬롯 | 카드 최상단. Photo Mode 3형태 (아래 표) — 경로 창작 금지 |
 | Header / Role Line / Positioning | 이름·직함 + 직무 압축 명칭 + 방향성을 드러내는 한 줄 헤드라인 |
 | 주요 경력 | 역순(최신→과거), `현)`/`전)` 마커, 2줄 구성, 기본 4–7개 |
 | 전문 분야 및 핵심 역량 | 기본 3–6개, 하드 스킬 우선 (라벨은 도메인에 맞게 조정) |
 | 주요 성과 | 수치 기반 대표 성과 2–4개 |
 | 철학 인용구 | 선택. 사용자 제공/확인 문장만, 창작 금지 |
+
+**Photo Mode — 카드 첫 줄에 들어가는 3형태**
+
+| Mode | 삽입 형태 |
+|------|-----------|
+| `provided` | `<img src="[제공한 경로/URL]" width="120" alt="[이름] 프로필 사진" />` |
+| `placeholder` (기본값) | `> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.` |
+| `none` | 삽입 없음 — Header가 첫 줄 |
+
+사진이 없다는 이유로 출력이 막히지 않습니다. 기본 동작은 **생략이 아니라 placeholder로 영역 유지**이고, 영역을 완전히 없애는 건 `none`을 고른 경우뿐입니다. 경로를 안 주면 임의 경로를 지어내지 않고 `placeholder`로 강등합니다.
 
 ---
 
@@ -76,7 +108,7 @@
 ```
 Alignment   — Role Line·경력·역량이 지정한 방향성에 정렬되는가?
 Evidence    — 모든 성과가 수치·고유명사·기간으로 뒷받침되는가?
-Fidelity    — 원본 근거 없는 사실(소속·직함·수치·인용구) 추가가 없는가?
+Fidelity    — 원본 근거 없는 사실(소속·직함·수치·인용구·이미지 경로) 추가가 없는가?
 ```
 
 세 기둥을 모두 통과한 카드만 사용자에게 전달됩니다.
@@ -88,7 +120,9 @@ Fidelity    — 원본 근거 없는 사실(소속·직함·수치·인용구) �
 ### 사전 요구사항
 
 - Cursor, Claude Code, 또는 Codex
-- 요약할 **원본 이력 콘텐츠**와 **요약 방향성**(어떤 직무/관점/산업으로 정리할지)
+- 요약할 **원본 이력 콘텐츠**(필수)
+- **요약 방향성**(어떤 직무/관점/산업으로 정리할지) — 없거나 모호하면 스킬이 원본 기반 후보를 객관식으로 제시합니다
+- **프로필 사진 경로/URL**(선택) — 없으면 placeholder로 자리만 확보합니다
 
 ### 스킬 설치
 
@@ -178,16 +212,29 @@ curl -fsSL https://raw.githubusercontent.com/wild-mental/profile-sum-skill/main/
 
 **입력 (요약):** 박병준 대표의 장문 경력(대표/강사/특강/대기업 컨설팅/카카오 키즈노트 백엔드/생산성본부 컨설턴트…) + 방향성 `"글로벌 사업개발(Biz-Dev) 전략가"`
 
+방향성이 이미 충분하므로 Q2는 건너뛰고, 사진 문항만 확인합니다.
+
+```
+Q1. 프로필 사진을 카드에 넣을까요?
+  1) 넣습니다 — 이미지 경로 또는 URL을 함께 알려주세요
+  2) 자리만 비워 둡니다 — placeholder 줄을 넣어 두고 나중에 교체 (기본값)
+  3) 넣지 않습니다
+
+→ 사용자 답: 1) ./author/wildmental-bjpark.png
+```
+
 **출력 (요약):**
 
 ````
-**[의도 재진술]** "글로벌 Biz-Dev 전략가" 방향으로 정렬 — 사업개발·글로벌 확장·매출 성과를 전면 배치하고, 세부 강의 회차는 압축했습니다.
+**[의도 재진술]** "글로벌 Biz-Dev 전략가" 방향으로 정렬 — 사업개발·글로벌 확장·매출 성과를 전면 배치하고, 세부 강의 회차는 압축했습니다. 사진은 제공된 경로로 삽입했습니다.
 
 ---
 
 **[요약 이력 카드 — 아래 코드블록 전체를 그대로 복사하세요]**
 
 ```markdown
+<img src="./author/wildmental-bjpark.png" width="120" alt="박병준 프로필 사진" />
+
 # 박병준 · 대표 컨설턴트
 **Principal Consultant — Global Biz-Dev Strategist**
 
@@ -222,8 +269,9 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 - [x] Alignment — Role Line·경력·역량이 Biz-Dev 방향에 정렬됨
 - [x] Evidence — 매출 2배·300만 트래픽·2년 무장애 등 수치로 증명
-- [x] Fidelity — 원본 경력 외 추가 없음
+- [x] Fidelity — 원본 경력 외 추가 없음, 사진 경로는 제공값 그대로
 - [x] Format — Standard Card Template 준수
+- [x] Photo — Photo Mode `provided`로 확인 후 반영
 
 ---
 
@@ -244,12 +292,13 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 | 섹션 | 내용 |
 |------|------|
-| 기본 원칙 | 포맷 준수 · 방향성 정렬 · 수치 증명 · 창작 금지 · 톤 일치 · 간결성 · 행 구분자 |
-| Three Pillars | Alignment / Evidence / Fidelity 정의·점검 표 |
-| Standard Card Template | 카드 구조 + 섹션별 규칙 + 생략 규칙 |
+| 기본 원칙 | 포맷 준수 · 방향성 정렬 · 수치 증명 · 창작 금지 · 추측 대신 객관식 · 톤 일치 · 간결성 · 행 구분자 |
+| Three Pillars | Alignment / Evidence / Fidelity 정의·점검 표 (Fidelity에 이미지 경로 포함) |
+| Standard Card Template | 프로필 사진 슬롯 + 카드 구조 + 섹션별 규칙 + 생략 규칙 |
+| Intake Gate | Q1 사진(3지선다·non-blocking) · Q2 방향성(원본 근거 기반 후보·blocking) + 충분성 판정 3기준 |
 | Workflow | Intake → Extraction·Alignment → Quantify·Reframe → Compose → Output 5단계 |
-| Refusal & 보충 | 방향성 누락·자료 부족·창작 요구·복수 방향성 처리 |
-| 출력 형식 | 의도 재진술 + 카드 코드블록 + Self-Check + 생략·보완 노트 (3개의 `---`로 분리) |
+| Refusal & 보충 | 방향성 누락·자료 부족·창작 요구·복수 방향성·사진 미제공/경로 없음 처리 |
+| 출력 형식 | 의도 재진술 + 카드 코드블록 + Self-Check 5항목 + 생략·보완 노트 (3개의 `---`로 분리) |
 
 ---
 
@@ -316,16 +365,45 @@ post_install.claude=live reload; restart if new top-level .claude/skills/ after 
 post_install.codex=restart if skill not detected
 
 contract:
-  input_required=[raw_resume_content, target_direction]
-  refuse_until_present=[raw_resume_content, target_direction]
-  output_must_contain=[restated_intent, single markdown card codeblock following Standard Card Template, 4-item Self-Check, omission/gap note]
+  input_required=[raw_resume_content]
+  never_guess_ask_instead=[photo_mode, target_direction]
+  refuse_until_present=[raw_resume_content, target_direction]  # photo_mode never blocks output
+  output_must_contain=[restated_intent, single markdown card codeblock following Standard Card Template, 5-item Self-Check, omission/gap note]
   output_must_separate_areas_with=3 horizontal rules (---) between [intent | card | Self-Check | omission note]
-  card_sections=[# 이름 · 직함, **Role Line**, Positioning line, ## 주요 경력, ## 전문 분야 및 핵심 역량, ## 주요 성과, optional > 철학 인용구]
+  card_sections=[photo slot, # 이름 · 직함, **Role Line**, Positioning line, ## 주요 경력, ## 전문 분야 및 핵심 역량, ## 주요 성과, optional > 철학 인용구]
+  self_check_items=[Alignment, Evidence, Fidelity, Format, Photo]
   pillars=[Alignment (slant to target_direction), Evidence (numbers/proper-nouns/timeframes), Fidelity (no fabrication)]
-  must_not_fabricate=[소속, 직함, 수치, 기간, 철학 인용구]
+  must_not_fabricate=[소속, 직함, 수치, 기간, 철학 인용구, 이미지 경로]
   must_reject_adjectives_without_evidence=[우수한, 다양한, 많은, 풍부한, 최고의]
   one_card_per_direction=true  # split multiple directions into separate cards
   card_block_fence=```markdown ... ```  # single fenced code block, copy-friendly
+
+ask_gate:
+  style=numbered multiple-choice; last option always "직접 입력"; use native choice UI when the tool has one
+  batching=ask all needed questions in ONE turn; skip any question already answered in the prompt
+  max_rounds=2  # initial ask + at most 1 re-ask; then photo_mode→placeholder default, target_direction→no card
+  no_card_on_question_turn=true
+
+ask_gate.q1_photo:
+  blocking=false
+  question=프로필 사진을 카드에 넣을까요?
+  options=[1) 넣습니다 (경로/URL 필요), 2) 자리만 비워 둡니다 — placeholder (기본값), 3) 넣지 않습니다]
+  result=photo_mode in {provided, placeholder, none}
+
+ask_gate.q2_direction:
+  blocking=true
+  sufficiency_criteria=[구체성 (직무·산업·용도 중 최소 1개 구체 명사구), 단일성 (방향 1개), 정렬가능성 (원본 근거 ≥2개)]
+  trigger=any criterion fails
+  options=3 candidates derived from the source resume WITH evidence + 4) 직접 입력
+  candidates_must_be_source_derived=true  # never a fixed list, never fabricated
+
+photo_slot:
+  position=card first line, above `# 이름 · 직함`
+  provided=<img src="[user-supplied path/URL verbatim]" width="120" alt="[이름] 프로필 사진" />
+  placeholder="> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요."
+  none=omit entirely
+  missing_path_behavior=downgrade to placeholder + note it; never invent a path
+  absent_photo_never_blocks_output=true
 ```
 
 ---
