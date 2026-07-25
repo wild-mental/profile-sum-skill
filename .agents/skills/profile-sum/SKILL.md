@@ -1,6 +1,6 @@
 ---
 name: profile-sum
-description: Summarizes a long, multi-source resume into a consistently formatted "Leadership Card" profile page, slanted toward a user-specified target direction. Enforces three pillars — Alignment (정렬), Evidence (수치 증명), Fidelity (사실 충실). Use when the user mentions "profile-sum", "이력 요약", "프로필 요약", "요약 이력서", "방향성에 맞춘 이력", or wants to distill raw career content into a clean one-page profile card. Outputs a single copy-ready markdown card separated by visual horizontal rules. Never fabricate facts (소속·직함·수치·인용구) absent from the source resume.
+description: Summarizes a long, multi-source resume into a consistently formatted "Leadership Card" profile page, slanted toward a user-specified target direction. Enforces three pillars — Alignment (정렬), Evidence (수치 증명), Fidelity (사실 충실). Use when the user mentions "profile-sum", "이력 요약", "프로필 요약", "요약 이력서", "방향성에 맞춘 이력", or wants to distill raw career content into a clean one-page profile card. Outputs a single copy-ready semantic-HTML card separated by visual horizontal rules. Never fabricate facts (소속·직함·수치·인용구·이미지 경로) absent from the source resume.
 ---
 
 # Profile Summary Operating Rules
@@ -13,7 +13,7 @@ description: Summarizes a long, multi-source resume into a consistently formatte
 장문 원본 이력 + 요약 방향성 → [profile-sum] → Leadership Card 포맷의 요약 이력 페이지
 ```
 
-산출물은 **단일 마크다운 문서(코드블록)** 이며, 구조는 아래 **Standard Card Template** 을 따른다. 이 스킬은 이력을 **재구성·재배치·강조**할 뿐, 새 사실을 **만들지 않는다**.
+산출물은 **단일 시맨틱 HTML 카드**(```html 코드블록 하나)이며, 구조는 아래 **Standard Card Template** 을 따른다. 이 스킬은 이력을 **재구성·재배치·강조**할 뿐, 새 사실을 **만들지 않는다**.
 
 ---
 
@@ -27,7 +27,8 @@ description: Summarizes a long, multi-source resume into a consistently formatte
 6. 출력은 **간결·스캔 가능** 해야 한다 — 한 항목은 한 호흡에 읽힌다.
 7. 방향성이 비어 있거나 **충분성 3기준**(구체성·단일성·정렬 가능성)에 미달하면 **카드를 출력하지 않고** 먼저 `Intake Gate Q2`로 방향성을 질문한다.
 8. **추측 금지 — 객관식으로 묻는다.** 프로필 사진 처리 방식과 요약 방향성은 임의로 가정하지 않고, 호출 시 `Intake Gate`의 **번호 보기 질문**으로 명시적으로 확인한다.
-9. 출력은 시각적 행 구분자(`---`)로 4개 영역을 분리한다 — 상세 형식은 아래 `Step 5 — Output`을 단일 기준으로 따른다.
+9. **카드 본문은 시맨틱 HTML 단일 포맷으로 쓴다.** 카드 안에 마크다운 문법(`#`, `-`, `**`, `>`)을 섞지 않으며, 인라인 `style`·`class`·`<div>` 같은 표현용 마크업도 쓰지 않는다 — 상세는 `HTML 마크업 규칙`.
+10. 출력은 시각적 행 구분자(`---`)로 4개 영역을 분리한다 — 상세 형식은 아래 `Step 5 — Output`을 단일 기준으로 따른다.
 
 ---
 
@@ -66,34 +67,57 @@ description: Summarizes a long, multi-source resume into a consistently formatte
 
 # Standard Card Template
 
-```
+```html
 [프로필 사진 슬롯 — Photo Mode에 따라 아래 3형태 중 하나]
 
-# [이름] · [직함]
-**[Role Line — 직무를 한 단어~짧은 구로 압축한 영문/국문 명칭]**
+<h1>[이름] · [직함]</h1>
+<p><strong>[Role Line — 직무를 한 단어~짧은 구로 압축한 영문/국문 명칭]</strong></p>
 
-[Positioning — 핵심 전문성 / 연차·정체성 / 전략적 강점을 한 줄로]
+<p>[Positioning — 핵심 전문성 / 연차·정체성 / 전략적 강점을 한 줄로]</p>
 
-## 주요 경력
-- **현) [조직 — 역할]**
-  [방향성에 맞춘 핵심 성과·범위 — 수치 포함]
-- **전) [조직 — 역할]**
-  [방향성에 맞춘 핵심 성과·범위 — 수치 포함]
-- **전) [조직 — 역할]**
-  [핵심 성과·범위 — 수치 포함]
+<h2>주요 경력</h2>
+<ul>
+  <li><strong>현) [조직 — 역할]</strong><br />
+      [방향성에 맞춘 핵심 성과·범위 — 수치 포함]</li>
+  <li><strong>전) [조직 — 역할]</strong><br />
+      [방향성에 맞춘 핵심 성과·범위 — 수치 포함]</li>
+  <li><strong>전) [조직 — 역할]</strong><br />
+      [핵심 성과·범위 — 수치 포함]</li>
+</ul>
 
-## 전문 분야 및 핵심 역량
-- [역량 1]
-- [역량 2]
-- [역량 3]
+<h2>전문 분야 및 핵심 역량</h2>
+<ul>
+  <li>[역량 1]</li>
+  <li>[역량 2]</li>
+  <li>[역량 3]</li>
+</ul>
 
-## 주요 성과
-- [수치 기반 대표 성과 1]
-- [수치 기반 대표 성과 2]
-- [수치 기반 대표 성과 3]
+<h2>주요 성과</h2>
+<ul>
+  <li>[수치 기반 대표 성과 1]</li>
+  <li>[수치 기반 대표 성과 2]</li>
+  <li>[수치 기반 대표 성과 3]</li>
+</ul>
 
-> "[1인칭 직업 철학 / 비전 — 사용자 제공 또는 확인된 문장]"
+<blockquote>"[1인칭 직업 철학 / 비전 — 사용자 제공 또는 확인된 문장]"</blockquote>
 ```
+
+## HTML 마크업 규칙
+
+카드는 **의미 태그만으로** 작성한다. 스타일링은 카드를 붙여넣는 쪽(문서 테마·CSS)의 몫이다.
+
+| 항목 | 규칙 |
+|------|------|
+| 허용 태그 | `<img>` · `<h1>` · `<h2>` · `<p>` · `<strong>` · `<em>` · `<ul>` · `<li>` · `<br />` · `<blockquote>` · `<a href>` |
+| 금지 | 인라인 `style` · `class` · `id` · `<div>` · `<span>` · `<table>` · `<style>` · `<script>` · `on*` 이벤트 속성 |
+| 마크다운 혼용 | 금지 — 카드 안에서 `#`, `##`, `- `, `**…**`, `> `를 쓰지 않는다 (Header는 `<h1>`, 목록은 `<ul><li>`) |
+| 빈 줄 | 블록 사이에 빈 줄 1개. **`<ul>`…`</ul>` 내부에는 빈 줄을 넣지 않는다** (마크다운 렌더러가 HTML 블록을 끊는 것을 방지) |
+| 들여쓰기 | `<li>`는 2칸, `<li>` 내부 두 번째 줄은 6칸 |
+| 닫는 형태 | `<img … />` · `<br />` 는 self-closing으로 쓴다 |
+| 특수문자 | 본문의 `&` `<` `>` 는 `&amp;` `&lt;` `&gt;` 로 이스케이프한다. 한글·`·`·`—` 는 그대로 |
+| 속성값 | 큰따옴표로 감싼다 (`width="120"`) |
+
+이 규칙을 지키면 GitHub · Notion · Confluence · 워드/구글 문서 · 이메일 편집기에 그대로 붙여도 동일 구조로 렌더된다.
 
 ## 섹션별 규칙
 
@@ -104,33 +128,33 @@ description: Summarizes a long, multi-source resume into a consistently formatte
 | Photo Mode | 카드 최상단 삽입 형태 |
 |------------|----------------------|
 | `provided` (사진 제공) | `<img src="[사용자가 제공한 경로/URL 그대로]" width="120" alt="[이름] 프로필 사진" />` + 빈 줄 |
-| `placeholder` (자리만 확보) | `> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.` + 빈 줄 |
-| `none` (미포함) | 아무것도 삽입하지 않는다 — Header가 카드 첫 줄 |
+| `placeholder` (자리만 확보) | `<blockquote>🖼️ <strong>[프로필 사진 자리]</strong> — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.</blockquote>` + 빈 줄 |
+| `none` (미포함) | 아무것도 삽입하지 않는다 — `<h1>`이 카드 첫 줄 |
 
 - **경로 창작 금지.** `provided`인데 경로가 없으면 `placeholder`로 강등하고 보완 노트에 명시한다. `profile.jpg` 같은 임의 경로를 지어내지 않는다. (Fidelity Pillar)
-- `<img>`를 쓰는 이유는 **크기 제어** — GitHub·Notion·Confluence에서 모두 렌더된다. 순수 마크다운만 허용되는 환경이면 사용자 요청 시 `![[이름] 프로필 사진]([경로])`로 대체한다.
-- `placeholder` 문구는 **위 표의 문장을 그대로** 쓴다(변형 금지) — 사용자가 그 줄만 교체하면 되도록.
+- `width="120"`은 **크기 제어용 HTML 속성**이며 인라인 `style`이 아니므로 GitHub에서도 유지된다. 크기 조정 요청이 있으면 `width` 값만 바꾼다.
+- `placeholder` 문구는 **위 표의 문장을 그대로** 쓴다(변형 금지) — 사용자가 그 한 줄만 `<img>`로 교체하면 되도록.
 
 ### Header / Role Line / Positioning
-- Header는 `# [이름] · [직함]` 한 줄.
-- Role Line은 직무 정체성을 1단어~짧은 구로 압축 (예: `Principal Consultant`, `Senior Backend Engineer`, `Growth PM`).
-- Positioning은 `[핵심 전문성] / [연차·정체성] [전략적 강점]` 한 줄. 방향성을 가장 선명하게 드러내는 헤드라인 역할.
+- Header는 `<h1>[이름] · [직함]</h1>` 한 줄.
+- Role Line은 `<p><strong>…</strong></p>` 한 줄 — 직무 정체성을 1단어~짧은 구로 압축 (예: `Principal Consultant`, `Senior Backend Engineer`, `Growth PM`).
+- Positioning은 `<p>[핵심 전문성] / [연차·정체성] [전략적 강점]</p>` 한 줄. 방향성을 가장 선명하게 드러내는 헤드라인 역할.
 
 ### 주요 경력
-- **역순(최신 → 과거)** 정렬, `현)` / `전)` 마커 사용.
-- 한 항목 = 2줄: 1줄 `조직 — 역할`(굵게), 2줄 `방향성에 맞춘 성과·범위(수치)`.
+- `<h2>주요 경력</h2>` + `<ul>` 하나. **역순(최신 → 과거)** 정렬, `현)` / `전)` 마커 사용.
+- 한 항목 = `<li>` 하나이며 내부 2줄: `<strong>조직 — 역할</strong>` → `<br />` → `방향성에 맞춘 성과·범위(수치)`.
 - 기본 분량 **4–7개**. 방향과 무관한 경력은 제거하거나 한 줄로 압축한다.
 
 ### 전문 분야 및 핵심 역량
-- 기본 **3–6개**. 직무 핵심(하드 스킬) 우선, 필요 시 협업·문제해결 등 소프트 스킬 1–2개 보강.
+- `<h2>` + `<ul>`, 항목당 `<li>` 한 줄. 기본 **3–6개**. 직무 핵심(하드 스킬) 우선, 필요 시 협업·문제해결 등 소프트 스킬 1–2개 보강.
 - 섹션 라벨은 도메인에 맞게 조정 가능: `연구 분야 및 전문 영역`, `기술 스택 및 핵심 역량`, `전문 분야` 등.
 
 ### 주요 성과
-- 경력에서 추출한 **수치 기반 대표 성과 2–4개**.
+- `<h2>` + `<ul>`, 경력에서 추출한 **수치 기반 대표 성과 2–4개**.
 - 섹션 라벨 조정 가능: `현업 주요 성과`, `대표 프로젝트 성과` 등.
 
 ### 철학 인용구 (선택)
-- 1인칭 직업 철학/비전 1–2문장, blockquote.
+- `<blockquote>` 하나에 1인칭 직업 철학/비전 1–2문장.
 - 사용자가 제공한 문장 또는 확인을 거친 문장만 사용. **창작 금지** — 없으면 초안 제안 후 확인하거나 섹션 자체를 생략한다.
 
 ## 생략 규칙
@@ -211,7 +235,7 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 
 ## Step 3 — Quantify & Reframe (수치화·재서술)
 
-- 각 유지 항목을 `조직 — 역할` / `성과(수치)` 2줄 형태로 재서술한다.
+- 각 유지 항목을 `조직 — 역할` / `성과(수치)` 2줄 형태로 재서술한다 (카드에서는 `<li>` 하나 안에 `<br />`로 나뉜다).
 - 행동 동사로 시작하고, 가능한 모든 곳에 수치·고유명사·기간을 채운다.
 - 막연한 형용사는 근거로 환원하거나 삭제한다. (Evidence Pillar)
 
@@ -221,6 +245,7 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 - Role Line · Positioning을 방향성에 맞춰 작성한다. (Alignment Pillar)
 - 주요 경력(역순) · 전문 분야 및 핵심 역량 · 주요 성과를 분량 기준에 맞춰 채운다.
 - 인용구는 사용자 제공/확인 문장만 넣는다. (Fidelity Pillar)
+- 전체를 `HTML 마크업 규칙`에 맞춰 조립하고 **출력 직전 점검**한다: 열린 태그가 모두 닫혔는가 · 마크다운 문법이 섞이지 않았는가 · `style`/`class`/`<div>`가 없는가 · `<ul>` 내부에 빈 줄이 없는가.
 
 ## Step 5 — Output (시각적 행 구분자 포함 출력)
 
@@ -233,12 +258,13 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 
 **[요약 이력 카드 — 아래 코드블록 전체를 그대로 복사하세요]**
 
-```markdown
+```html
 <img src="…" width="120" alt="… 프로필 사진" />
 
-# [이름] · [직함]
+<h1>[이름] · [직함]</h1>
+<p><strong>…</strong></p>
 ...
-> "..."
+<blockquote>"…"</blockquote>
 ```
 
 ---
@@ -248,7 +274,7 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 - [x] Alignment — Role Line·경력·역량이 방향성에 정렬됨
 - [x] Evidence — 모든 성과가 수치·고유명사·기간으로 뒷받침됨
 - [x] Fidelity — 원본 근거 없는 사실·이미지 경로 추가 없음
-- [x] Format — Standard Card Template 섹션 구성 준수
+- [x] Format — Standard Card Template 섹션 구성 + 시맨틱 HTML 마크업 규칙 준수 (마크다운 혼용·인라인 style 없음)
 - [x] Photo — Photo Mode(`provided`/`placeholder`/`none`) 확인 후 반영
 
 ---
@@ -260,7 +286,7 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 
 - 이 4영역 형식은 **카드를 출력하는 턴**에만 적용된다. `Intake Gate` 질문 턴은 **질문만** 보내고 카드·Self-Check를 붙이지 않는다.
 - `---` 가로줄은 정확히 **3개** (4개 영역 사이 1개씩).
-- 요약 이력 카드는 반드시 **하나의 ```markdown 코드블록 안에** 넣는다(복사 편의).
+- 요약 이력 카드는 반드시 **하나의 ```html 코드블록 안에** 넣는다(복사 편의). 카드 밖 4영역 문구는 일반 마크다운으로 쓴다 — HTML은 카드 안에서만.
 - Self-Check는 통과 시 `[x]`, 미통과 시 `[ ]`로 표기하고 미통과 항목 옆에 짧은 이유·다음 단계를 적는다.
 - 그 외 분석·해설·이론적 배경·레퍼런스는 출력하지 않는다.
 
@@ -279,6 +305,8 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 | 프로필 사진 미제공 | **거부하지 않음** → `Intake Gate Q1` 객관식으로 확인, 무응답이면 `placeholder`로 출력 + 보완 노트 안내 |
 | 사진을 넣겠다 했으나 경로 없음 | 경로 창작 거부 → `placeholder`로 강등하고 경로 1줄 요청 |
 | 접근 불가·깨진 이미지 경로 | 경로를 임의 수정하지 않음 → 받은 값 그대로 두고 확인 필요를 보완 노트에 명시 |
+| 마크다운 카드 요구 (순수 마크다운만 되는 환경) | 기본은 HTML 유지 → **사용자가 명시적으로 요청한 경우에만** 동일 섹션 구성·순서·문구의 마크다운 카드로 대체 출력한다 (`<h1>`→`#`, `<h2>`→`##`, `<li>`→`- `, `<blockquote>`→`> `, `<img>`는 그대로) |
+| 색·테두리·다단 등 스타일 요구 | 인라인 `style`·`<div>` 추가 거부 → 시맨틱 태그만 유지하고, 스타일링은 붙여넣는 쪽 CSS·테마에서 처리하도록 안내 |
 
 ---
 
@@ -292,9 +320,10 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 - B와 C는 절대 추측하지 않는다. 확인이 필요한 문항만 골라 한 턴에 묶어 1회, 번호 보기 객관식으로 묻는다(마지막 보기는 항상 "직접 입력"). 이미 확정된 문항은 건너뛴다. 질문 턴에는 카드를 출력하지 않는다. 재질문은 최대 1회.
   Q1 프로필 사진(non-blocking): 1) 넣기(경로/URL 필요) 2) placeholder로 자리만 확보(기본값) 3) 미포함 → Photo Mode = provided|placeholder|none
   Q2 방향성(blocking): 구체성·단일성·정렬 가능성(원본 근거 2개 이상) 3기준 미달이면, 원본에서 뽑은 후보 3개 + 직접 입력을 보기로 제시. 답 없으면 카드를 출력하지 않는다.
+- 카드 본문은 시맨틱 HTML로만 쓴다. 허용 태그는 img·h1·h2·p·strong·em·ul·li·br·blockquote·a 뿐이고, 인라인 style·class·id·div·span·table·script는 쓰지 않는다. 카드 안에 마크다운 문법(#, -, **, >)을 섞지 않는다. 블록 사이엔 빈 줄 1개, <ul> 내부엔 빈 줄 없음. img·br은 self-closing. 본문의 & < > 는 &amp; &lt; &gt; 로 이스케이프한다.
 - 출력은 Standard Card Template을 따른다:
-  프로필 사진 슬롯 → Header(이름·직함) → Role Line → Positioning → 주요 경력(역순, 현)/전)) → 전문 분야 및 핵심 역량 → 주요 성과 → (선택)철학 인용구
-  사진 슬롯: provided → <img src="[제공된 경로]" width="120" alt="[이름] 프로필 사진" /> / placeholder → `> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.` / none → 삽입 없음.
+  프로필 사진 슬롯 → <h1>이름 · 직함</h1> → <p><strong>Role Line</strong></p> → <p>Positioning</p> → <h2>주요 경력</h2>+<ul>(역순, 현)/전), li 내부 <br />로 2줄) → <h2>전문 분야 및 핵심 역량</h2>+<ul> → <h2>주요 성과</h2>+<ul> → (선택)<blockquote>철학 인용구</blockquote>
+  사진 슬롯: provided → <img src="[제공된 경로]" width="120" alt="[이름] 프로필 사진" /> / placeholder → <blockquote>🖼️ <strong>[프로필 사진 자리]</strong> — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.</blockquote> / none → 삽입 없음.
   사진이 없다는 이유로 출력을 막지 않는다. 기본은 생략이 아니라 placeholder로 영역 유지.
 - 모든 항목은 방향성에 정렬한다. 무관한 이력은 압축·생략한다.
 - 성과는 수치·고유명사·기간으로 증명한다. 막연한 형용사는 환원·삭제한다.
@@ -303,10 +332,11 @@ Q2. 어떤 방향으로 정렬할까요? (원본 이력에서 추출한 후보�
 - 카드 출력 턴은 정확히 4영역 + 3개의 --- 가로줄로 분리한다:
   [1] 의도 재진술
   ---
-  [2] 요약 이력 카드 (단일 markdown 코드블록)
+  [2] 요약 이력 카드 (단일 ```html 코드블록)
   ---
   [3] Self-Check 5항목 (Alignment / Evidence / Fidelity / Format / Photo)
   ---
   [4] 생략·보완 노트
+- 마크다운 카드는 사용자가 명시적으로 요청할 때만 동일 섹션 구성으로 대체 출력한다. 스타일(색·테두리·다단) 요구는 시맨틱 태그를 지키고 CSS 쪽으로 안내한다.
 - 분석 배경·레퍼런스는 출력하지 않는다.
 ```

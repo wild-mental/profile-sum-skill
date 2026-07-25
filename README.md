@@ -51,55 +51,75 @@ Q2의 보기는 고정 목록이 아니라 **매번 원본 이력에서 근거�
 
 ### 5. 출력은 항상 같은 카드 포맷 + 복사 가능한 한 덩어리
 
-매 출력은 `---` 가로줄 3개로 4개 영역(의도 재진술 / 요약 이력 카드 / Self-Check / 생략·보완 노트)을 분리하며, 카드 본문은 단일 마크다운 코드블록 안에 들어가 그대로 복사할 수 있습니다.
+매 출력은 `---` 가로줄 3개로 4개 영역(의도 재진술 / 요약 이력 카드 / Self-Check / 생략·보완 노트)을 분리하며, 카드 본문은 단일 HTML 코드블록 안에 들어가 그대로 복사할 수 있습니다.
+
+카드는 **시맨틱 HTML 태그만** 씁니다 — 인라인 `style`·`class`·`<div>` 없이 `<h1>`·`<h2>`·`<ul>`·`<blockquote>` 같은 의미 태그로만 구성합니다. 덕분에 GitHub·Notion·Confluence·워드/구글 문서·이메일 편집기 어디에 붙여도 같은 구조로 렌더되고, 꾸미기는 붙여넣는 쪽 테마·CSS가 맡습니다.
 
 ---
 
 ## Standard Card Template
 
-```
+```html
 [프로필 사진 슬롯 — 아래 Photo Mode 3형태 중 하나]
 
-# [이름] · [직함]
-**[Role Line — 직무를 압축한 짧은 명칭]**
+<h1>[이름] · [직함]</h1>
+<p><strong>[Role Line — 직무를 압축한 짧은 명칭]</strong></p>
 
-[Positioning — 핵심 전문성 / 연차·정체성 / 전략적 강점 한 줄]
+<p>[Positioning — 핵심 전문성 / 연차·정체성 / 전략적 강점 한 줄]</p>
 
-## 주요 경력
-- **현) [조직 — 역할]**
-  [방향성에 맞춘 핵심 성과·범위 — 수치 포함]
-- **전) [조직 — 역할]**
-  [핵심 성과·범위 — 수치 포함]
+<h2>주요 경력</h2>
+<ul>
+  <li><strong>현) [조직 — 역할]</strong><br />
+      [방향성에 맞춘 핵심 성과·범위 — 수치 포함]</li>
+  <li><strong>전) [조직 — 역할]</strong><br />
+      [핵심 성과·범위 — 수치 포함]</li>
+</ul>
 
-## 전문 분야 및 핵심 역량
-- [역량 1]
-- [역량 2]
+<h2>전문 분야 및 핵심 역량</h2>
+<ul>
+  <li>[역량 1]</li>
+  <li>[역량 2]</li>
+</ul>
 
-## 주요 성과
-- [수치 기반 대표 성과 1]
-- [수치 기반 대표 성과 2]
+<h2>주요 성과</h2>
+<ul>
+  <li>[수치 기반 대표 성과 1]</li>
+  <li>[수치 기반 대표 성과 2]</li>
+</ul>
 
-> "[1인칭 직업 철학 / 비전 — 사용자 제공 또는 확인된 문장]"
+<blockquote>"[1인칭 직업 철학 / 비전 — 사용자 제공 또는 확인된 문장]"</blockquote>
 ```
 
 | 섹션 | 규칙 |
 |------|------|
 | 프로필 사진 슬롯 | 카드 최상단. Photo Mode 3형태 (아래 표) — 경로 창작 금지 |
-| Header / Role Line / Positioning | 이름·직함 + 직무 압축 명칭 + 방향성을 드러내는 한 줄 헤드라인 |
-| 주요 경력 | 역순(최신→과거), `현)`/`전)` 마커, 2줄 구성, 기본 4–7개 |
-| 전문 분야 및 핵심 역량 | 기본 3–6개, 하드 스킬 우선 (라벨은 도메인에 맞게 조정) |
-| 주요 성과 | 수치 기반 대표 성과 2–4개 |
-| 철학 인용구 | 선택. 사용자 제공/확인 문장만, 창작 금지 |
+| Header / Role Line / Positioning | `<h1>` 이름·직함 + `<p><strong>` 직무 압축 명칭 + `<p>` 방향성을 드러내는 한 줄 헤드라인 |
+| 주요 경력 | `<h2>` + `<ul>`. 역순(최신→과거), `현)`/`전)` 마커, `<li>` 하나 안에서 `<br />`로 2줄, 기본 4–7개 |
+| 전문 분야 및 핵심 역량 | `<h2>` + `<ul>`. 기본 3–6개, 하드 스킬 우선 (라벨은 도메인에 맞게 조정) |
+| 주요 성과 | `<h2>` + `<ul>`. 수치 기반 대표 성과 2–4개 |
+| 철학 인용구 | 선택. `<blockquote>` 하나. 사용자 제공/확인 문장만, 창작 금지 |
+
+**HTML 마크업 규칙 — 카드는 의미 태그만 씁니다**
+
+| 항목 | 규칙 |
+|------|------|
+| 허용 태그 | `<img>` · `<h1>` · `<h2>` · `<p>` · `<strong>` · `<em>` · `<ul>` · `<li>` · `<br />` · `<blockquote>` · `<a href>` |
+| 금지 | 인라인 `style` · `class` · `id` · `<div>` · `<span>` · `<table>` · `<style>` · `<script>` · `on*` 이벤트 속성 |
+| 마크다운 혼용 | 금지 — 카드 안에서는 `#`, `- `, `**…**`, `> `를 쓰지 않습니다 |
+| 빈 줄 | 블록 사이 1개. `<ul>`…`</ul>` **내부에는 넣지 않습니다** (마크다운 렌더러가 HTML 블록을 끊는 것 방지) |
+| 특수문자 | 본문의 `&` `<` `>` 는 `&amp;` `&lt;` `&gt;` 로 이스케이프 |
+
+색·테두리·다단 같은 스타일은 카드에 넣지 않습니다. 시맨틱 태그만 유지하고 꾸미기는 붙여넣는 쪽 CSS·테마에 맡깁니다. 순수 마크다운만 되는 환경이라면 **요청하실 때만** 동일한 섹션 구성의 마크다운 카드로 바꿔 드립니다.
 
 **Photo Mode — 카드 첫 줄에 들어가는 3형태**
 
 | Mode | 삽입 형태 |
 |------|-----------|
 | `provided` | `<img src="[제공한 경로/URL]" width="120" alt="[이름] 프로필 사진" />` |
-| `placeholder` (기본값) | `> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.` |
-| `none` | 삽입 없음 — Header가 첫 줄 |
+| `placeholder` (기본값) | `<blockquote>🖼️ <strong>[프로필 사진 자리]</strong> — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.</blockquote>` |
+| `none` | 삽입 없음 — `<h1>`이 첫 줄 |
 
-사진이 없다는 이유로 출력이 막히지 않습니다. 기본 동작은 **생략이 아니라 placeholder로 영역 유지**이고, 영역을 완전히 없애는 건 `none`을 고른 경우뿐입니다. 경로를 안 주면 임의 경로를 지어내지 않고 `placeholder`로 강등합니다.
+사진이 없다는 이유로 출력이 막히지 않습니다. 기본 동작은 **생략이 아니라 placeholder로 영역 유지**이고, 영역을 완전히 없애는 건 `none`을 고른 경우뿐입니다. 경로를 안 주면 임의 경로를 지어내지 않고 `placeholder`로 강등합니다. `width="120"`은 인라인 `style`이 아닌 HTML 속성이라 GitHub에서도 유지됩니다.
 
 ---
 
@@ -232,35 +252,41 @@ Q1. 프로필 사진을 카드에 넣을까요?
 
 **[요약 이력 카드 — 아래 코드블록 전체를 그대로 복사하세요]**
 
-```markdown
+```html
 <img src="./author/wildmental-bjpark.png" width="120" alt="박병준 프로필 사진" />
 
-# 박병준 · 대표 컨설턴트
-**Principal Consultant — Global Biz-Dev Strategist**
+<h1>박병준 · 대표 컨설턴트</h1>
+<p><strong>Principal Consultant — Global Biz-Dev Strategist</strong></p>
 
-AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신 글로벌 사업개발(Biz-Dev) 전략가
+<p>AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신 글로벌 사업개발(Biz-Dev) 전략가</p>
 
-## 주요 경력
-- **현) 메이커스월드 — 대표**
-  AI 멀티에이전트 시스템 및 도메인 특화형 컴퓨팅 비용 최적화 연구
-- **전) KOICA 협력 스리랑카 커리어 플랫폼 — 초청 특강**
-  플랫폼 운영 실무자 대상 생성형 AI 기반 AX 특강
-- **전) 글로벌 대기업 기술 교육·컨설팅**
-  KT·하나금융·SDI Innovations(US)·Almotahida Education(UAE) 임직원 대상
-- **전) 카카오 키즈노트 — 백엔드 개발**
-  광고 알고리즘 고도화로 재직 기간 매출 2배 견인, MSA 광고 서버 2년 무장애
+<h2>주요 경력</h2>
+<ul>
+  <li><strong>현) 메이커스월드 — 대표</strong><br />
+      AI 멀티에이전트 시스템 및 도메인 특화형 컴퓨팅 비용 최적화 연구</li>
+  <li><strong>전) KOICA 협력 스리랑카 커리어 플랫폼 — 초청 특강</strong><br />
+      플랫폼 운영 실무자 대상 생성형 AI 기반 AX 특강</li>
+  <li><strong>전) 글로벌 대기업 기술 교육·컨설팅</strong><br />
+      KT·하나금융·SDI Innovations(US)·Almotahida Education(UAE) 임직원 대상</li>
+  <li><strong>전) 카카오 키즈노트 — 백엔드 개발</strong><br />
+      광고 알고리즘 고도화로 재직 기간 매출 2배 견인, MSA 광고 서버 2년 무장애</li>
+</ul>
 
-## 전문 분야 및 핵심 역량
-- LLM 파인튜닝 / AI 멀티에이전트 시스템 설계
-- 글로벌 SW·HW 융합 비즈니스 확장 전략
-- 국가 주도 SW 비즈니스 컨설팅
+<h2>전문 분야 및 핵심 역량</h2>
+<ul>
+  <li>LLM 파인튜닝 / AI 멀티에이전트 시스템 설계</li>
+  <li>글로벌 SW·HW 융합 비즈니스 확장 전략</li>
+  <li>국가 주도 SW 비즈니스 컨설팅</li>
+</ul>
 
-## 주요 성과
-- 300만 트래픽 무장애 운영 + 재직 기간 매출 2배 성장
-- KT·하나금융 등 국내외 대기업 기술 교육·컨설팅 수행
-- 한국생산성본부 SW 고성장 클럽 글로벌 진출 지원
+<h2>주요 성과</h2>
+<ul>
+  <li>300만 트래픽 무장애 운영 + 재직 기간 매출 2배 성장</li>
+  <li>KT·하나금융 등 국내외 대기업 기술 교육·컨설팅 수행</li>
+  <li>한국생산성본부 SW 고성장 클럽 글로벌 진출 지원</li>
+</ul>
 
-> "앞서가는 AI 활용이 곧 비즈니스의 경쟁력이 되는 시대입니다. AI 연구자의 시선으로 설계하고, 현장 경험을 갖춘 전문 컨설턴트로서 여러분의 커리어 성장과 비즈니스 성공을 돕겠습니다."
+<blockquote>"앞서가는 AI 활용이 곧 비즈니스의 경쟁력이 되는 시대입니다. AI 연구자의 시선으로 설계하고, 현장 경험을 갖춘 전문 컨설턴트로서 여러분의 커리어 성장과 비즈니스 성공을 돕겠습니다."</blockquote>
 ```
 
 ---
@@ -270,7 +296,7 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 - [x] Alignment — Role Line·경력·역량이 Biz-Dev 방향에 정렬됨
 - [x] Evidence — 매출 2배·300만 트래픽·2년 무장애 등 수치로 증명
 - [x] Fidelity — 원본 경력 외 추가 없음, 사진 경로는 제공값 그대로
-- [x] Format — Standard Card Template 준수
+- [x] Format — Standard Card Template 섹션 구성 + 시맨틱 HTML 마크업 규칙 준수
 - [x] Photo — Photo Mode `provided`로 확인 후 반영
 
 ---
@@ -278,7 +304,7 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 **[생략·보완 노트]** 삼육대 1,000시간 전임강사 등 교육 세부 이력은 방향성과 거리가 있어 압축했습니다. KOICA 특강의 청중 규모·시점 수치가 있으면 더 강해집니다.
 ````
 
-> 위 출력 예시는 README에서 4-backtick fence로 감싼 데모입니다. 실제 스킬 출력 시 사용자에게는 일반 마크다운으로 렌더링되며, 요약 이력 카드 본문만 3-backtick `` ```markdown ... ``` `` 코드블록 안에 들어가 한 덩어리로 복사할 수 있습니다.
+> 위 출력 예시는 README에서 4-backtick fence로 감싼 데모입니다. 실제 스킬 출력 시 카드 밖 4영역(의도 재진술 · Self-Check · 생략·보완 노트)은 일반 마크다운으로 렌더링되고, **요약 이력 카드 본문만** 3-backtick `` ```html ... ``` `` 코드블록 안에 들어가 한 덩어리로 복사할 수 있습니다.
 
 ---
 
@@ -292,13 +318,13 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 | 섹션 | 내용 |
 |------|------|
-| 기본 원칙 | 포맷 준수 · 방향성 정렬 · 수치 증명 · 창작 금지 · 추측 대신 객관식 · 톤 일치 · 간결성 · 행 구분자 |
+| 기본 원칙 | 포맷 준수 · 방향성 정렬 · 수치 증명 · 창작 금지 · 추측 대신 객관식 · 톤 일치 · 간결성 · **시맨틱 HTML 단일 포맷** · 행 구분자 |
 | Three Pillars | Alignment / Evidence / Fidelity 정의·점검 표 (Fidelity에 이미지 경로 포함) |
-| Standard Card Template | 프로필 사진 슬롯 + 카드 구조 + 섹션별 규칙 + 생략 규칙 |
+| Standard Card Template | 프로필 사진 슬롯 + HTML 카드 구조 + **HTML 마크업 규칙**(허용 태그·금지 목록) + 섹션별 규칙 + 생략 규칙 |
 | Intake Gate | Q1 사진(3지선다·non-blocking) · Q2 방향성(원본 근거 기반 후보·blocking) + 충분성 판정 3기준 |
-| Workflow | Intake → Extraction·Alignment → Quantify·Reframe → Compose → Output 5단계 |
-| Refusal & 보충 | 방향성 누락·자료 부족·창작 요구·복수 방향성·사진 미제공/경로 없음 처리 |
-| 출력 형식 | 의도 재진술 + 카드 코드블록 + Self-Check 5항목 + 생략·보완 노트 (3개의 `---`로 분리) |
+| Workflow | Intake → Extraction·Alignment → Quantify·Reframe → Compose(+마크업 점검) → Output 5단계 |
+| Refusal & 보충 | 방향성 누락·자료 부족·창작 요구·복수 방향성·사진 미제공/경로 없음 · 마크다운 대체 요청 · 스타일 요구 처리 |
+| 출력 형식 | 의도 재진술 + 카드 HTML 코드블록 + Self-Check 5항목 + 생략·보완 노트 (3개의 `---`로 분리) |
 
 ---
 
@@ -368,15 +394,26 @@ contract:
   input_required=[raw_resume_content]
   never_guess_ask_instead=[photo_mode, target_direction]
   refuse_until_present=[raw_resume_content, target_direction]  # photo_mode never blocks output
-  output_must_contain=[restated_intent, single markdown card codeblock following Standard Card Template, 5-item Self-Check, omission/gap note]
+  output_must_contain=[restated_intent, single semantic-HTML card codeblock following Standard Card Template, 5-item Self-Check, omission/gap note]
   output_must_separate_areas_with=3 horizontal rules (---) between [intent | card | Self-Check | omission note]
-  card_sections=[photo slot, # 이름 · 직함, **Role Line**, Positioning line, ## 주요 경력, ## 전문 분야 및 핵심 역량, ## 주요 성과, optional > 철학 인용구]
+  card_sections=[photo slot, <h1>이름 · 직함</h1>, <p><strong>Role Line</strong></p>, <p>Positioning</p>, <h2>주요 경력</h2>+<ul>, <h2>전문 분야 및 핵심 역량</h2>+<ul>, <h2>주요 성과</h2>+<ul>, optional <blockquote>철학 인용구</blockquote>]
   self_check_items=[Alignment, Evidence, Fidelity, Format, Photo]
   pillars=[Alignment (slant to target_direction), Evidence (numbers/proper-nouns/timeframes), Fidelity (no fabrication)]
   must_not_fabricate=[소속, 직함, 수치, 기간, 철학 인용구, 이미지 경로]
   must_reject_adjectives_without_evidence=[우수한, 다양한, 많은, 풍부한, 최고의]
   one_card_per_direction=true  # split multiple directions into separate cards
-  card_block_fence=```markdown ... ```  # single fenced code block, copy-friendly
+  card_block_fence=```html ... ```  # single fenced code block, copy-friendly
+
+card_markup:
+  format=semantic HTML only; markdown syntax (#, -, **, >) never appears inside the card
+  allowed_tags=[img, h1, h2, p, strong, em, ul, li, br, blockquote, a]
+  forbidden=[inline style, class, id, div, span, table, style, script, on* handlers]
+  experience_item=<li><strong>현)/전) 조직 — 역할</strong><br />성과(수치)</li>
+  blank_lines=one between blocks; never inside <ul>…</ul>
+  self_closing=[<img … />, <br />]
+  escape=[& → &amp;, < → &lt;, > → &gt;]
+  markdown_card_fallback=only on explicit user request; same sections/order/wording
+  styling_requests=refuse inline style/div; keep semantic tags, defer styling to the host CSS
 
 ask_gate:
   style=numbered multiple-choice; last option always "직접 입력"; use native choice UI when the tool has one
@@ -398,10 +435,11 @@ ask_gate.q2_direction:
   candidates_must_be_source_derived=true  # never a fixed list, never fabricated
 
 photo_slot:
-  position=card first line, above `# 이름 · 직함`
+  position=card first line, above <h1>이름 · 직함</h1>
   provided=<img src="[user-supplied path/URL verbatim]" width="120" alt="[이름] 프로필 사진" />
-  placeholder="> 🖼️ **[프로필 사진 자리]** — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요."
+  placeholder=<blockquote>🖼️ <strong>[프로필 사진 자리]</strong> — 1:1 비율(400×400px 이상) 이미지 경로를 이 줄에 넣으세요.</blockquote>
   none=omit entirely
+  width_attr=HTML attribute, not inline style — survives GitHub sanitization
   missing_path_behavior=downgrade to placeholder + note it; never invent a path
   absent_photo_never_blocks_output=true
 ```
