@@ -30,7 +30,7 @@ It rejects vague adjectives like `performed various projects` and reduces them t
 
 It does not fabricate affiliations, titles, numbers, philosophy quotes, or image paths. When the basis is unclear, it asks the user or omits. This skill only **restructures, rearranges, and emphasizes** the resume.
 
-### 4. It never guesses the photo or the direction — it **asks with multiple choice**
+### 4. It never guesses the photo, the direction, or the extra sections — it **asks with multiple choice**
 
 No more producing a card on a hunch and then reworking it. At invocation it picks only the questions it actually needs and asks them **in one batch** as numbered options.
 
@@ -45,13 +45,47 @@ Q2. 어떤 방향으로 정렬할까요?               ← only when the directi
   2) [candidate B derived from the resume] — evidence: …
   3) [candidate C derived from the resume] — evidence: …
   4) 직접 입력                              (enter your own)
+
+Q3. 아래 섹션도 넣을까요? (다중 선택)       ← when the source can fill extra sections (multi-select)
+  [ ] 1) [candidate section A] — evidence: [item found in the source]
+  [ ] 2) [candidate section B] — evidence: [item found in the source]
+  [ ] 3) [candidate section C] — evidence: [item found in the source]
+  [ ] 4) 추가하지 않음                      (required sections only)
+  [ ] 5) 직접 입력                          (enter your own)
 ```
 
-Q2's options are not a fixed list — they are **extracted from your source resume with evidence, every time**. Questions already answered in your prompt are skipped, so if you supply both the direction and the photo, the card comes back with no questions at all.
+Q2's and Q3's options are not fixed lists — they are **extracted from your source resume with evidence, every time**, so a section with no basis in the source never even appears as an option. Q3 is a **multi-select checkbox** question, so you can pick as many as you need in one pass, and it is skipped entirely when nothing can be filled. Questions already answered in your prompt are skipped too, so if you supply the direction, the photo, and the sections up front, the card comes back with no questions at all.
 
-### 5. Output is always the same card format + one copy-ready block
+**Sections Q3 can recommend** — each appears only when the source backs it up.
 
-Every output separates four areas — 의도 재진술 (restated intent) / 요약 이력 카드 (summary profile card) / Self-Check / 생략·보완 노트 (omission & supplement note) — with three `---` horizontal rules, and the card body sits inside a single markdown code block so you can copy it as is.
+| Candidate section | Appears when | Placement |
+|-------------------|--------------|-----------|
+| Contact & links | Email, GitHub, LinkedIn, or a personal site is in the source | Below Positioning |
+| Education & credentials | Degrees, majors, or certifications are in the source | After 주요 경력 |
+| Tech stack | 3+ tools/languages/platforms are in the source | After 전문 분야 |
+| Selected projects | Project names, roles, and outcomes are in the source | After 주요 성과 |
+| Awards & certifications | Awards or certifications are in the source | After 주요 성과 |
+| Talks, writing & teaching | Speaking, writing, or teaching history is in the source | After 주요 성과 |
+
+### 5. Give it a plan and it writes a **future-point profile** (Projection mode)
+
+Attach a study roadmap, a career plan, or a project plan — or state an explicit assumption like "assume this project succeeded and reached the operating stage" — and the skill writes the profile **as of N years from now**, on the premise that the plan was carried out.
+
+- Values come **only from the documents and assumptions you supplied** — target figures, milestones, and market numbers in the plan are the evidence. Anything absent from both the resume and the plan is still never invented.
+- The card carries the **reference point, the source documents, and a "not confirmed history" note**. That disclosure is what lets a projection pass the Fidelity Pillar.
+- One card = one reference point. Ask for several and you get one card per point in time.
+- Ask for a future profile with no basis at all and it asks for the roadmap/plan/assumption in one line instead of guessing.
+
+### 6. The section structure is fixed; the delivery format is yours to pick
+
+What stays fixed is the **section structure of the Standard Card Template**. How you receive it depends on what you ask for.
+
+| Delivery format | Ask for it like this | What you get |
+|-----------------|----------------------|--------------|
+| **Markdown card** (default) | "Summarize this resume into one page" | A single markdown code block — paste straight into GitHub or Notion |
+| **HTML profile document** | "Write it as a **Profile Summary HTML document**" | One self-contained `.html` file with `<style>` included — open it in a browser and the profile page is done |
+
+Either way the section structure (photo → name & title → Role Line → Positioning → 주요 경력 → 전문 분야 및 핵심 역량 → 주요 성과 → quote) and the Three Pillars apply identically, and every output separates four areas — 의도 재진술 (restated intent) / 요약 이력 카드 (summary profile card) / Self-Check / 생략·보완 노트 (omission & supplement note) — with three `---` horizontal rules.
 
 ---
 
@@ -86,7 +120,7 @@ Every output separates four areas — 의도 재진술 (restated intent) / 요�
 |------|------|
 | Profile photo slot | Card's first line. One of 3 Photo Modes (table below) — never invent a path |
 | Header / Role Line / Positioning | Name & title + a compressed role label + a one-line headline that reveals the direction |
-| 주요 경력 (Key Experience) | Reverse order (newest→oldest), `현)`/`전)` (current/former) markers, 2-line format, 4–7 by default |
+| 주요 경력 (Key Experience) | Reverse order (newest→oldest), `현)`/`전)` (current/former) markers, 4–7 by default. **Dates are always included, but where they sit is decided per card for readability** and kept uniform within that card |
 | 전문 분야 및 핵심 역량 (Areas of Expertise & Core Competencies) | 3–6 by default, hard skills first (adjust labels to fit the domain) |
 | 주요 성과 (Key Achievements) | 2–4 representative number-based achievements |
 | Philosophy quote | Optional. Only user-provided/confirmed sentences, no fabrication |
@@ -100,6 +134,23 @@ Every output separates four areas — 의도 재진술 (restated intent) / 요�
 | `none` | Nothing inserted — the Header is the first line |
 
 A missing photo never blocks output. The default is **not omission but keeping the area with a placeholder**; the area disappears entirely only when you pick `none`. If you say to include a photo but give no path, it downgrades to `placeholder` rather than inventing one.
+
+### When you ask for an HTML profile document
+
+Say "**write it as a Profile Summary HTML document**" and the same section structure comes back as **one self-contained `.html` file, styling included**. The section contract is unchanged; only the presentation gains a document theme.
+
+| Standard Card section | How it looks in the HTML document |
+|-----------------------|-----------------------------------|
+| Profile photo slot | Hero `<img>` at the top (with a status badge when useful) |
+| `# [이름] · [직함]` | `<h1>` (romanized name can sit alongside) |
+| Role Line | Highlighted pill badge |
+| Positioning | Lead paragraph |
+| `## 주요 경력` | `현)`/`전)` marker blocks with period labels and highlighted figures |
+| `## 전문 분야 및 핵심 역량` | Bullet list (skill chips optional) |
+| `## 주요 성과` | Bullet list with the numbers emphasized |
+| `> Philosophy quote` | `<blockquote>` |
+
+The `<style>` ships inside `<head>` so the file stands alone, with a dark-mode-, responsive-, and print-aware theme. No external CSS, fonts, or scripts — just open the file.
 
 ---
 
@@ -206,9 +257,34 @@ Paste your raw resume and ask "summarize this resume into one page for 〈direct
 - "Produce a summary profile focused on teaching experience for an internal instructor introduction"
 - "Organize a summary profile page centered on achievement numbers, targeted at investors"
 
+### Prompt example — future-projection profile (HTML document)
+
+Feed your current resume together with a **study roadmap** and a **project plan**, and get back an HTML document showing what your profile could look like N years after you execute that plan.
+
+```
+/profile-sum
+
+Here is my profile.
+{{attach your profile}}
+
+Considering how my profile could develop N years from now — by the point where I have deepened
+my expertise along the study roadmap below, faithfully carried out the project plan, succeeded
+in commercializing it, and settled into the expertise that comes from operating that solution —
+write me a Profile Summary HTML document.
+
+Career study roadmap : {{@my-career-study-roadmap.md}}
+Project plan : {{@my-project-plan.md}}
+```
+
+This prompt works because it pins down three things at once — the **direction** (the role the roadmap and plan point at), the **delivery format** (an HTML document), and the **evidence** (three attached documents). Since the direction is derivable from those documents, `Intake Gate Q2` is skipped too.
+
+> **A projection is not confirmed fact.** Future affiliations and figures are a scenario derived from the target values in your roadmap and plan. The skill handles this through `Projection mode`, putting the reference point, the source documents, and a "not confirmed history" note into the card itself. (Fidelity Pillar)
+
 ---
 
 ## Output example
+
+### Example A — markdown card (default)
 
 **Input (summary):** 박병준 (Byeongjun Park)'s long career as CEO (CEO / instructor / guest lectures / enterprise consulting / Kakao Kidsnote backend / Korea Productivity Center consultant…) + direction `"글로벌 사업개발(Biz-Dev) 전략가"` (Global Business Development (Biz-Dev) Strategist)
 
@@ -280,6 +356,60 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 > The output example above is a demo wrapped in a 4-backtick fence within this README. In actual skill output, it renders as plain markdown for the user, and only the summary profile card body sits inside a 3-backtick `` ```markdown ... ``` `` code block so it can be copied as one block.
 
+### Example B — HTML profile document
+
+**Input (summary):** the same source resume + a study roadmap + a project plan, asked for as a "Profile Summary **HTML document**" (the prompt example above)
+
+**Output:** a single `.html` file you open in a browser. Stripped to its structure:
+
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>박병준 · 2031 프로젝션 Profile Summary</title>
+  <style> /* card layout, dark mode, typography — shipped inside the document */ </style>
+</head>
+<body>
+  <article class="card">
+    <div class="hero">
+      <img src="imgs/wildmental-bjpark.png" alt="박병준 프로필 이미지" />
+      <span class="badge">2031 프로젝션 · 로드맵+프로젝트 이행 가정 시나리오</span>
+    </div>
+
+    <div class="body">
+      <h1>박병준 <span class="en">ByungJun Park</span></h1>
+      <span class="roleline">AI-Native Wealthtech PM &amp; Founder</span>
+      <p class="positioning">규제·데이터 아키텍처를 제품으로 번역하는 AI-Native 웰스테크 프로덕트 리더 — …</p>
+
+      <section>
+        <h2>주요 경력</h2>
+        <div class="exp">
+          <div class="top">
+            <span class="marker">현)</span>
+            <span class="org">(가칭) rich-comm — Founder &amp; Head of Product</span>
+            <span class="when">2027–2031</span>
+          </div>
+          <p>국내 <span class="n">최초</span>의 "10억+ 자산검증 온라인 HNW 피어 커뮤니티"를 상업화·운영 …</p>
+        </div>
+        <!-- 전) entries continue -->
+      </section>
+
+      <section><h2>전문 분야 및 핵심 역량</h2><ul class="clean">…</ul></section>
+      <section><h2>주요 성과</h2><ul class="clean">…</ul></section>
+
+      <blockquote>"AI Excellence &amp; Ownership for Everyone."</blockquote>
+    </div>
+  </article>
+
+  <p class="foot"><b>※ 본 문서는 2031년 시점의 프로젝션입니다.</b> … 현재의 확정 경력이 아닙니다.</p>
+</body>
+</html>
+```
+
+Same sections, same markers, same Three Pillars as the markdown card — only the presentation layer differs. Figures are emphasized with `<span class="n">`, and a projection gets a disclaimer paragraph at the bottom.
+
 ---
 
 ## Skill structure
@@ -292,13 +422,14 @@ AI 파인튜닝·멀티에이전트 연구 기반 / 10년차 엔지니어 출신
 
 | Section | Contents |
 |------|------|
-| Core principles | Format compliance · direction alignment · numeric evidence · no fabrication · ask instead of guess · tone matching · conciseness · line separators |
-| Three Pillars | Alignment / Evidence / Fidelity definitions & checklist table (Fidelity now covers image paths) |
-| Standard Card Template | Profile photo slot + card structure + per-section rules + omission rules |
-| Intake Gate | Q1 photo (3 options, non-blocking) · Q2 direction (source-derived candidates, blocking) + 3 sufficiency criteria |
+| Core principles | Format compliance · direction alignment · numeric evidence · no fabrication · ask instead of guess · tone matching · conciseness · **delivery-format fidelity** · line separators |
+| Three Pillars | Alignment / Evidence / Fidelity definitions & checklist table (Fidelity covers image paths and **projection disclosure**) |
+| Standard Card Template | Profile photo slot + card structure + per-section rules + **extra-section candidate table** + omission rules |
+| Intake Gate | Q1 photo (3 options, non-blocking) · Q2 direction (source-derived candidates, blocking) · **Q3 extra sections (multi-select checkbox, non-blocking)** + 3 sufficiency criteria |
+| Projection mode | Future-point profiles from plan/assumption documents — trigger, evidence limits, reference-point/source/"not confirmed" disclosure, one time point per card |
 | Workflow | 5 stages: Intake → Extraction·Alignment → Quantify·Reframe → Compose → Output |
-| Refusal & supplement | Handling missing direction, insufficient material, fabrication requests, multiple directions, and missing photo/path |
-| Output format | Restated intent + card code block + 5-item Self-Check + omission & supplement note (separated by three `---`) |
+| Refusal & supplement | Handling missing direction, insufficient material, fabrication requests, multiple directions, missing photo/path, **delivery-format requests**, and **projections with or without evidence** |
+| Output format | Restated intent + card code block + 5-item Self-Check + omission & supplement note (separated by three `---`). Delivered as a markdown card by default, or a single HTML document on request |
 
 ---
 
@@ -366,8 +497,9 @@ post_install.codex=restart if skill not detected
 
 contract:
   input_required=[raw_resume_content]
-  never_guess_ask_instead=[photo_mode, target_direction]
-  refuse_until_present=[raw_resume_content, target_direction]  # photo_mode never blocks output
+  never_guess_ask_instead=[photo_mode, target_direction, extra_sections]
+  refuse_until_present=[raw_resume_content, target_direction]  # photo_mode / extra_sections never block output
+  delivery_format=follow the user's request (markdown card | HTML document | save to a given path); default markdown card
   output_must_contain=[restated_intent, single markdown card codeblock following Standard Card Template, 5-item Self-Check, omission/gap note]
   output_must_separate_areas_with=3 horizontal rules (---) between [intent | card | Self-Check | omission note]
   card_sections=[photo slot, # 이름 · 직함, **Role Line**, Positioning line, ## 주요 경력, ## 전문 분야 및 핵심 역량, ## 주요 성과, optional > 철학 인용구]
@@ -376,7 +508,14 @@ contract:
   must_not_fabricate=[소속, 직함, 수치, 기간, 철학 인용구, 이미지 경로]
   must_reject_adjectives_without_evidence=[우수한, 다양한, 많은, 풍부한, 최고의]
   one_card_per_direction=true  # split multiple directions into separate cards
-  card_block_fence=```markdown ... ```  # single fenced code block, copy-friendly
+  card_block_fence=```markdown ... ```  # default delivery: single fenced code block, copy-friendly
+
+delivery_formats:  # section contract is identical across both; only presentation differs
+  markdown_card=default — single fenced markdown code block
+  html_document=when the user asks for an HTML document (e.g. "Profile Summary HTML 문서로 작성해 줘")
+  html_document.shape=one self-contained .html file; <style> inlined in <head>; no external CSS/font/script
+  html_document.mapping=[photo→hero <img>, 이름·직함→<h1>, Role Line→badge, Positioning→lead <p>, 주요 경력→현)/전) marker blocks with period labels, 역량/성과→bullet lists, 인용구→<blockquote>]
+  projection_note=if the card projects a future state from a roadmap/plan, append a disclaimer that it is a scenario, not confirmed history
 
 ask_gate:
   style=numbered multiple-choice; last option always "직접 입력"; use native choice UI when the tool has one
@@ -396,6 +535,25 @@ ask_gate.q2_direction:
   trigger=any criterion fails
   options=3 candidates derived from the source resume WITH evidence + 4) 직접 입력
   candidates_must_be_source_derived=true  # never a fixed list, never fabricated
+
+ask_gate.q3_extra_sections:
+  blocking=false
+  multi_select=true  # checkbox UI when the tool has one
+  question=아래 섹션도 넣을까요? (해당하는 것 모두 선택)
+  candidate_pool=[연락처·링크, 학력·자격, 기술 스택, 대표 프로젝트, 수상·인증, 발표·집필·강의]  # starting point, not a closed list
+  candidates_must_be_source_derived=true  # each option carries one piece of source evidence
+  max_options=5  # strongest evidence first; ties → 연락처 > 학력 > 기술 스택
+  skip_when=no candidate can be filled from the source
+  default_on_no_answer=no extra sections (noted in 생략·보완 노트)
+  always_include=[추가하지 않음, 직접 입력]
+
+projection_mode:
+  trigger=user supplies a study/career/project plan document OR states an explicit assumption and asks to reflect it
+  behavior=follow that instruction and write the profile as of the future point in time
+  evidence_limit=values must come from the supplied plan/assumption only; nothing else is invented
+  must_disclose=[기준 시점 (N years / year), 근거 문서, "확정 경력 아님"]  # required to pass Fidelity
+  one_timepoint_per_card=true
+  missing_evidence=ask for the roadmap/plan/assumption in one line; never guess
 
 photo_slot:
   position=card first line, above `# 이름 · 직함`
