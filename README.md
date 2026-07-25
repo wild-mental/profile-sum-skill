@@ -53,7 +53,7 @@ Q2의 보기는 고정 목록이 아니라 **매번 원본 이력에서 근거�
 
 매 출력은 `---` 가로줄 3개로 4개 영역(의도 재진술 / 요약 이력 카드 / Self-Check / 생략·보완 노트)을 분리하며, 카드 본문은 단일 HTML 코드블록 안에 들어가 그대로 복사할 수 있습니다.
 
-카드는 **시맨틱 HTML 태그만** 씁니다 — 인라인 `style`·`class`·`<div>` 없이 `<h1>`·`<h2>`·`<ul>`·`<blockquote>` 같은 의미 태그로만 구성합니다. 덕분에 GitHub·Notion·Confluence·워드/구글 문서·이메일 편집기 어디에 붙여도 같은 구조로 렌더되고, 꾸미기는 붙여넣는 쪽 테마·CSS가 맡습니다.
+카드 골격은 `<h1>`·`<h2>`·`<ul>`·`<blockquote>` 같은 **시맨틱 HTML 태그**로 만듭니다. 덕분에 GitHub·Notion·Confluence·워드/구글 문서·이메일 편집기 어디에 붙여도 같은 구조로 렌더됩니다. 스타일이 필요하면 요청하시면 `style` 속성·래퍼 태그로 입혀 드립니다.
 
 ---
 
@@ -99,17 +99,17 @@ Q2의 보기는 고정 목록이 아니라 **매번 원본 이력에서 근거�
 | 주요 성과 | `<h2>` + `<ul>`. 수치 기반 대표 성과 2–4개 |
 | 철학 인용구 | 선택. `<blockquote>` 하나. 사용자 제공/확인 문장만, 창작 금지 |
 
-**HTML 마크업 규칙 — 카드는 의미 태그만 씁니다**
+**HTML 마크업 규칙 — 붙여넣는 곳마다 구조가 깨지지 않게 하는 최소 규칙**
 
 | 항목 | 규칙 |
 |------|------|
-| 허용 태그 | `<img>` · `<h1>` · `<h2>` · `<p>` · `<strong>` · `<em>` · `<ul>` · `<li>` · `<br />` · `<blockquote>` · `<a href>` |
-| 금지 | 인라인 `style` · `class` · `id` · `<div>` · `<span>` · `<table>` · `<style>` · `<script>` · `on*` 이벤트 속성 |
+| 기본 태그 | `<img>` · `<h1>` · `<h2>` · `<p>` · `<strong>` · `<em>` · `<ul>` · `<li>` · `<br />` · `<blockquote>` · `<a href>` — 카드 골격은 이 태그들로 |
+| 넣지 않는 것 | `<script>` · `on*` 이벤트 속성 (붙여넣는 문서에서 대부분 제거되고 보안상으로도 차단됨) |
 | 마크다운 혼용 | 금지 — 카드 안에서는 `#`, `- `, `**…**`, `> `를 쓰지 않습니다 |
 | 빈 줄 | 블록 사이 1개. `<ul>`…`</ul>` **내부에는 넣지 않습니다** (마크다운 렌더러가 HTML 블록을 끊는 것 방지) |
 | 특수문자 | 본문의 `&` `<` `>` 는 `&amp;` `&lt;` `&gt;` 로 이스케이프 |
 
-색·테두리·다단 같은 스타일은 카드에 넣지 않습니다. 시맨틱 태그만 유지하고 꾸미기는 붙여넣는 쪽 CSS·테마에 맡깁니다. 순수 마크다운만 되는 환경이라면 **요청하실 때만** 동일한 섹션 구성의 마크다운 카드로 바꿔 드립니다.
+**스타일은 막지 않습니다.** 색·테두리·여백·원형 사진 같은 꾸밈을 요청하시면 `style` 속성이나 래퍼 태그로 반영합니다 — 다만 GitHub은 `style` 속성을 제거하므로 GitHub에 붙일 카드라면 그 점을 함께 알려 드립니다. 요청이 없으면 기본은 골격 태그만으로 출력합니다. 순수 마크다운만 되는 환경이라면 **요청하실 때만** 동일한 섹션 구성의 마크다운 카드로 바꿔 드립니다.
 
 **Photo Mode — 카드 첫 줄에 들어가는 3형태**
 
@@ -323,7 +323,7 @@ Q1. 프로필 사진을 카드에 넣을까요?
 | Standard Card Template | 프로필 사진 슬롯 + HTML 카드 구조 + **HTML 마크업 규칙**(허용 태그·금지 목록) + 섹션별 규칙 + 생략 규칙 |
 | Intake Gate | Q1 사진(3지선다·non-blocking) · Q2 방향성(원본 근거 기반 후보·blocking) + 충분성 판정 3기준 |
 | Workflow | Intake → Extraction·Alignment → Quantify·Reframe → Compose(+마크업 점검) → Output 5단계 |
-| Refusal & 보충 | 방향성 누락·자료 부족·창작 요구·복수 방향성·사진 미제공/경로 없음 · 마크다운 대체 요청 · 스타일 요구 처리 |
+| Refusal & 보충 | 방향성 누락·자료 부족·창작 요구·복수 방향성·사진 미제공/경로 없음 · 마크다운 대체 요청 · 스타일 요청 반영 |
 | 출력 형식 | 의도 재진술 + 카드 HTML 코드블록 + Self-Check 5항목 + 생략·보완 노트 (3개의 `---`로 분리) |
 
 ---
@@ -405,15 +405,16 @@ contract:
   card_block_fence=```html ... ```  # single fenced code block, copy-friendly
 
 card_markup:
-  format=semantic HTML only; markdown syntax (#, -, **, >) never appears inside the card
-  allowed_tags=[img, h1, h2, p, strong, em, ul, li, br, blockquote, a]
-  forbidden=[inline style, class, id, div, span, table, style, script, on* handlers]
+  format=semantic HTML; markdown syntax (#, -, **, >) never appears inside the card
+  skeleton_tags=[img, h1, h2, p, strong, em, ul, li, br, blockquote, a]
+  never_emit=[script, on* handlers]
   experience_item=<li><strong>현)/전) 조직 — 역할</strong><br />성과(수치)</li>
   blank_lines=one between blocks; never inside <ul>…</ul>
   self_closing=[<img … />, <br />]
   escape=[& → &amp;, < → &lt;, > → &gt;]
   markdown_card_fallback=only on explicit user request; same sections/order/wording
-  styling_requests=refuse inline style/div; keep semantic tags, defer styling to the host CSS
+  styling_requests=allowed — apply requested styling via style attributes / wrapper tags; note that GitHub strips style
+  styling_default=skeleton tags only when the user asks for no particular styling
 
 ask_gate:
   style=numbered multiple-choice; last option always "직접 입력"; use native choice UI when the tool has one

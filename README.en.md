@@ -53,7 +53,7 @@ Q2's options are not a fixed list — they are **extracted from your source resu
 
 Every output separates four areas — 의도 재진술 (restated intent) / 요약 이력 카드 (summary profile card) / Self-Check / 생략·보완 노트 (omission & supplement note) — with three `---` horizontal rules, and the card body sits inside a single HTML code block so you can copy it as is.
 
-The card uses **semantic HTML tags only** — `<h1>`, `<h2>`, `<ul>`, `<blockquote>` and friends, with no inline `style`, `class`, or `<div>`. That way it renders with the same structure wherever you paste it (GitHub, Notion, Confluence, Word/Google Docs, email editors), and the styling is left to the host theme's CSS.
+The card's skeleton is built from **semantic HTML tags** — `<h1>`, `<h2>`, `<ul>`, `<blockquote>` and friends. That way it renders with the same structure wherever you paste it (GitHub, Notion, Confluence, Word/Google Docs, email editors). Want it styled? Ask, and the skill applies it via `style` attributes or wrapper tags.
 
 ---
 
@@ -99,17 +99,17 @@ The card uses **semantic HTML tags only** — `<h1>`, `<h2>`, `<ul>`, `<blockquo
 | 주요 성과 (Key Achievements) | `<h2>` + `<ul>`. 2–4 representative number-based achievements |
 | Philosophy quote | Optional. A single `<blockquote>`. Only user-provided/confirmed sentences, no fabrication |
 
-**HTML markup rules — the card carries meaning tags only**
+**HTML markup rules — the minimum that keeps the structure intact wherever you paste it**
 
 | Item | Rule |
 |------|------|
-| Allowed tags | `<img>` · `<h1>` · `<h2>` · `<p>` · `<strong>` · `<em>` · `<ul>` · `<li>` · `<br />` · `<blockquote>` · `<a href>` |
-| Forbidden | inline `style` · `class` · `id` · `<div>` · `<span>` · `<table>` · `<style>` · `<script>` · `on*` handlers |
+| Skeleton tags | `<img>` · `<h1>` · `<h2>` · `<p>` · `<strong>` · `<em>` · `<ul>` · `<li>` · `<br />` · `<blockquote>` · `<a href>` — the card frame is built from these |
+| Never emitted | `<script>` · `on*` handlers (stripped by most host documents and blocked for security anyway) |
 | Mixing markdown | Not allowed — `#`, `- `, `**…**`, `> ` never appear inside the card |
 | Blank lines | One between blocks. **Never inside `<ul>`…`</ul>`** (keeps markdown renderers from cutting the HTML block) |
 | Special characters | Escape `&` `<` `>` in body text as `&amp;` `&lt;` `&gt;` |
 
-Colors, borders, and multi-column layouts do not go into the card. It keeps semantic tags only and defers styling to the host CSS/theme. If your environment accepts plain markdown only, the skill converts the card to markdown with the identical section structure — **but only when you ask for it**.
+**Styling is not blocked.** Ask for colors, borders, spacing, or a circular photo and the skill applies them via `style` attributes or wrapper tags — it just tells you that GitHub strips `style` if that's where the card is headed. With no styling request, the default output is skeleton tags only. And if your environment accepts plain markdown only, the skill converts the card to markdown with the identical section structure — **but only when you ask for it**.
 
 **Photo Mode — the 3 forms that can occupy the card's first line**
 
@@ -323,7 +323,7 @@ Q1. 프로필 사진을 카드에 넣을까요?
 | Standard Card Template | Profile photo slot + HTML card structure + **HTML markup rules** (allowed/forbidden tags) + per-section rules + omission rules |
 | Intake Gate | Q1 photo (3 options, non-blocking) · Q2 direction (source-derived candidates, blocking) + 3 sufficiency criteria |
 | Workflow | 5 stages: Intake → Extraction·Alignment → Quantify·Reframe → Compose (+ markup check) → Output |
-| Refusal & supplement | Handling missing direction, insufficient material, fabrication requests, multiple directions, missing photo/path, markdown-fallback requests, and styling requests |
+| Refusal & supplement | Handling missing direction, insufficient material, fabrication requests, multiple directions, missing photo/path, markdown-fallback requests, and applying styling requests |
 | Output format | Restated intent + card HTML code block + 5-item Self-Check + omission & supplement note (separated by three `---`) |
 
 ---
@@ -405,15 +405,16 @@ contract:
   card_block_fence=```html ... ```  # single fenced code block, copy-friendly
 
 card_markup:
-  format=semantic HTML only; markdown syntax (#, -, **, >) never appears inside the card
-  allowed_tags=[img, h1, h2, p, strong, em, ul, li, br, blockquote, a]
-  forbidden=[inline style, class, id, div, span, table, style, script, on* handlers]
+  format=semantic HTML; markdown syntax (#, -, **, >) never appears inside the card
+  skeleton_tags=[img, h1, h2, p, strong, em, ul, li, br, blockquote, a]
+  never_emit=[script, on* handlers]
   experience_item=<li><strong>현)/전) 조직 — 역할</strong><br />성과(수치)</li>
   blank_lines=one between blocks; never inside <ul>…</ul>
   self_closing=[<img … />, <br />]
   escape=[& → &amp;, < → &lt;, > → &gt;]
   markdown_card_fallback=only on explicit user request; same sections/order/wording
-  styling_requests=refuse inline style/div; keep semantic tags, defer styling to the host CSS
+  styling_requests=allowed — apply requested styling via style attributes / wrapper tags; note that GitHub strips style
+  styling_default=skeleton tags only when the user asks for no particular styling
 
 ask_gate:
   style=numbered multiple-choice; last option always "직접 입력"; use native choice UI when the tool has one
